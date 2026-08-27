@@ -28,11 +28,32 @@ React + Vite SPA → GitHub Pages (empty shell, all data fetched post-auth)
 | `docs/` | Spec, runbook, source register, schema notes, security write-up |
 | `scripts/` | Migration runner and operational scripts |
 
+## Live deployment
+
+The schema (migrations 0001–0007) is applied to the Supabase project
+**`locgrimshaw's Project`** (`cpufxkgcysicscurcowg`, eu-west-1):
+
+- Project URL: `https://cpufxkgcysicscurcowg.supabase.co`
+- Anon key (public by design, for `VITE_SUPABASE_ANON_KEY`):
+  `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNwdWZ4a2djeXNpY3NjdXJjb3dnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2MzIzMzAsImV4cCI6MjA5NjIwODMzMH0.WYqv5PaP11KqXrH6gQIZP4dfFdVNAcmtk4HuHG5jMK0`
+
+Remaining manual setup (needs dashboard/repo-settings access):
+
+1. GitHub secret `SUPABASE_DB_URL` — the project's connection string
+   (Dashboard → Connect → Session pooler URI, with the database password).
+2. GitHub variables `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` — values
+   above.
+3. Supabase Auth: restrict signups to the practice email domain
+   (Authentication → Providers → Email).
+4. Enable GitHub Pages (Settings → Pages → Source: GitHub Actions).
+5. Optional: `SMTP_*` secrets for the digest, `SLACK_WEBHOOK_URL` for
+   failure alerts.
+
 ## Quickstart (development)
 
-1. Create a Supabase project (Pro). Enable extensions: `pg_trgm`, `postgis`,
-   `vector`. Restrict Auth signups to the practice email domain.
-2. Apply migrations: `SUPABASE_DB_URL=postgres://... ./scripts/migrate.sh`
+1. Apply migrations: `SUPABASE_DB_URL=postgres://... ./scripts/migrate.sh`
+   (already applied to the live project; the ledger in `_migrations` keeps
+   re-runs idempotent)
 3. Ingest locally:
    ```
    cd ingest
