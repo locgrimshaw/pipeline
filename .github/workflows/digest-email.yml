@@ -1,0 +1,41 @@
+# Weekly-cadence digest to sector leads, weekdays 07:00 UTC (spec §5, §8).
+# One email per lead; framework expiry alerts are marked sent so they are not
+# repeated. Digest, not instant alerts.
+name: digest-email
+on:
+  schedule:
+    - cron: "0 7 * * 1-5"
+  workflow_dispatch:
+concurrency:
+  group: digest-email
+  cancel-in-progress: false
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ingest/requirements.txt
+      - run: pip install -q -r ingest/requirements.txt
+      - working-directory: ingest
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          DIGEST_FROM: ${{ secrets.DIGEST_FROM }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: python -m ingest digest
+      - if: failure()
+        env:
+          WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          [ -z "$WEBHOOK" ] && exit 0
+          curl -sS -X POST -H 'Content-Type: application/json' \
+            -d "{\"text\":\"❌ Pipeline Tracker digest failed (${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})\"}" \
+            "$WEBHOOK" || true

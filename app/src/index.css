@@ -1,0 +1,128 @@
+/* Dense, calm, fast (spec §8). One typeface, tight palette, generous spacing,
+   no dashboard-chrome. Swap the type/colour tokens for the practice's own. */
+
+:root {
+  --ink: #1a1a1a;
+  --muted: #6b6b6b;
+  --faint: #a3a3a3;
+  --line: #e4e2dd;
+  --paper: #faf9f7;
+  --card: #ffffff;
+  --accent: #1f3a5f;
+  --alert: #a4372b;
+  --ok: #2c6e49;
+  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--paper);
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.layout { display: flex; min-height: 100vh; }
+nav.side {
+  width: 200px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--line);
+  padding: 1.5rem 1rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+nav.side .brand { font-weight: 700; letter-spacing: 0.02em; margin-bottom: 1.5rem; display: block; color: var(--ink); }
+nav.side a.item {
+  display: block;
+  padding: 0.35rem 0.5rem;
+  border-radius: 4px;
+  color: var(--muted);
+}
+nav.side a.item.active { color: var(--ink); background: var(--line); }
+nav.side .group { margin-top: 1.25rem; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); padding: 0 0.5rem 0.25rem; }
+main.content { flex: 1; padding: 2rem 2.5rem; max-width: 1200px; }
+
+h1 { font-size: 20px; font-weight: 700; margin: 0 0 1.25rem; }
+h2 { font-size: 15px; font-weight: 700; margin: 2rem 0 0.75rem; }
+
+table { width: 100%; border-collapse: collapse; background: var(--card); }
+th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+tr:hover td { background: var(--paper); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 0.1rem 0.45rem;
+  border-radius: 3px;
+  background: var(--line);
+  color: var(--muted);
+  margin-right: 0.3rem;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+.tag.alert { background: #f6e3e0; color: var(--alert); }
+.tag.ok { background: #e2efe7; color: var(--ok); }
+
+.muted { color: var(--muted); }
+.faint { color: var(--faint); font-size: 12px; }
+.stamp { font-size: 12px; color: var(--faint); margin-top: 2rem; }
+.stale { color: var(--alert); font-weight: 600; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 1rem 1.25rem; }
+.card h3 { margin: 0 0 0.5rem; font-size: 13px; }
+.kpi { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.filters { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1rem; }
+input[type="search"], input[type="text"], input[type="date"], input[type="number"], select, textarea {
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--ink);
+}
+input[type="search"] { min-width: 320px; }
+button {
+  font: inherit;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+button.quiet { background: transparent; color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: default; }
+
+.login {
+  max-width: 360px;
+  margin: 18vh auto;
+  padding: 2rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.login input { width: 100%; margin: 0.75rem 0; }
+.login button { width: 100%; }
+
+.error { color: var(--alert); padding: 0.5rem 0; }
+.map-wrap { height: calc(100vh - 10rem); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+dl.meta { display: grid; grid-template-columns: 160px 1fr; gap: 0.3rem 1rem; margin: 0; }
+dl.meta dt { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; padding-top: 2px; }
+dl.meta dd { margin: 0; }
+
+/* The one mobile path that matters: reading a notice from the digest (spec §8). */
+@media (max-width: 720px) {
+  .layout { display: block; }
+  nav.side { width: auto; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--line); }
+  main.content { padding: 1rem; }
+}

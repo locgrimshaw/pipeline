@@ -1,0 +1,30 @@
+# Public Contracts Scotland + Sell2Wales — daily (spec §7 items 4 and 9).
+name: ingest-pcs
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+concurrency:
+  group: ingest-pcs
+  cancel-in-progress: false
+jobs:
+  pcs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/run-ingest
+        with:
+          command: pcs
+          db-url: ${{ secrets.SUPABASE_DB_URL }}
+          slack-webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}
+  sell2wales:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/run-ingest
+        with:
+          command: sell2wales
+          db-url: ${{ secrets.SUPABASE_DB_URL }}
+          slack-webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}

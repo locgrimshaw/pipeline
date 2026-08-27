@@ -1,0 +1,21 @@
+# planning.data.gov.uk — daily (spec §7 item 8). Data-centre and major-scheme
+# leading indicator.
+name: ingest-planning
+on:
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+concurrency:
+  group: ingest-planning
+  cancel-in-progress: false
+jobs:
+  planning:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/run-ingest
+        with:
+          command: planning
+          db-url: ${{ secrets.SUPABASE_DB_URL }}
+          slack-webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}

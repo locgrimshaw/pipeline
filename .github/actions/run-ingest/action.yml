@@ -1,0 +1,39 @@
+name: Run ingest command
+description: >
+  Shared setup for scheduled ETL: Python, dependencies, one `python -m ingest`
+  command, and a failure notification to Slack if SLACK_WEBHOOK_URL is set
+  (silent staleness is the failure mode — spec §11).
+inputs:
+  command:
+    description: Arguments passed to `python -m ingest`
+    required: true
+  db-url:
+    description: Supabase service-role database URL
+    required: true
+  slack-webhook-url:
+    description: Optional Slack incoming-webhook URL for failure alerts
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+        cache: pip
+        cache-dependency-path: ingest/requirements.txt
+    - shell: bash
+      run: pip install -q -r ingest/requirements.txt
+    - shell: bash
+      working-directory: ingest
+      env:
+        SUPABASE_DB_URL: ${{ inputs.db-url }}
+      run: python -m ingest ${{ inputs.command }}
+    - if: failure() && inputs.slack-webhook-url != ''
+      shell: bash
+      env:
+        WEBHOOK: ${{ inputs.slack-webhook-url }}
+      run: |
+        curl -sS -X POST -H 'Content-Type: application/json' \
+          -d "{\"text\":\"❌ Pipeline Tracker ingest failed: ${{ github.workflow }} (${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})\"}" \
+          "$WEBHOOK" || true

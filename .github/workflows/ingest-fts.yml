@@ -1,0 +1,21 @@
+# Find a Tender — every 3 hours (spec §5). Schedule is best-effort; the ingest
+# is watermark-windowed and idempotent, so late or missed runs self-heal.
+name: ingest-fts
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+concurrency:
+  group: ingest-fts
+  cancel-in-progress: false
+jobs:
+  fts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/run-ingest
+        with:
+          command: fts
+          db-url: ${{ secrets.SUPABASE_DB_URL }}
+          slack-webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}

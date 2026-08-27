@@ -1,0 +1,29 @@
+# Apply SQL migrations on merge to main (spec §5: "This is the part people
+# skip and regret"). scripts/migrate.sh is idempotent and transactional per
+# file, recording applied files in public._migrations.
+name: migrate
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**"]
+  workflow_dispatch:
+concurrency:
+  group: migrate
+  cancel-in-progress: false
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: ./scripts/migrate.sh
+      - if: failure()
+        env:
+          WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          [ -z "$WEBHOOK" ] && exit 0
+          curl -sS -X POST -H 'Content-Type: application/json' \
+            -d "{\"text\":\"❌ Pipeline Tracker migration failed (${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})\"}" \
+            "$WEBHOOK" || true

@@ -1,0 +1,26 @@
+# Contracts Finder archive backfill — manual dispatch, run once then dormant
+# (spec §7 item 2). ~10 years of award history makes buyer profiles useful on
+# day one. Run in slices (e.g. --from 2016-01-01) if a full run hits the
+# 6-hour job limit; it resumes from the watermark.
+name: backfill-cf
+on:
+  workflow_dispatch:
+    inputs:
+      from_date:
+        description: "Backfill start date (YYYY-MM-DD); blank resumes from watermark"
+        required: false
+        default: ""
+concurrency:
+  group: backfill-cf
+  cancel-in-progress: false
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/run-ingest
+        with:
+          command: cf-backfill ${{ inputs.from_date != '' && format('--from {0}', inputs.from_date) || '' }}
+          db-url: ${{ secrets.SUPABASE_DB_URL }}
+          slack-webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}
